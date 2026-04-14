@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cosmos — Descubre tu Signo Zodiacal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ═══════════════════════════════════════════════════════════════════════════════
+       RESET Y CONFIGURACIÓN BASE
+       ═══════════════════════════════════════════════════════════════════════════════ */
+    * { 
+      margin: 0;      /* Elimina márgenes por defecto de todos los elementos */
+      padding: 0;     /* Elimina padding por defecto */
+      box-sizing: border-box;  /* El padding y borde se incluyen en el tamaño total */
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;  /* Fuente principal moderna */
+      /* Degradado de fondo: rojo intenso → azul púrpura → azul oscuro */
+      background: linear-gradient(135deg, #00ff44 0%, #302b63 50%, #43b13b 100%);
+      min-height:    150vh;  /* Altura mínima = 100% del viewport (pantalla completa) */
+      display: flex;      /* Flexbox para centrar contenido */
+      justify-content: center;  /* Centrado horizontal */
+      align-items: center;      /* Centrado vertical */
+      overflow-x: hidden;       /* Oculta scroll horizontal */
+      position: relative;       /* Para posicionar elementos absolutos dentro */
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════════
+       ESTRELLAS DE FONDO ANIMADAS
+       ═══════════════════════════════════════════════════════════════════════════════ */
+    .stars { 
+      position: fixed;      /* Fijo en la pantalla, no se mueve al hacer scroll */
+      inset: 0;             /* Abreviatura: top:0, right:0, bottom:0, left:0 */
+      pointer-events: none; /* Las estrellas no interfieren con clics del usuario */
+      overflow: hidden;     /* Oculta estrellas que salgan del contenedor */
+      z-index: 0;           /* Capa más baja (detrás de todo el contenido) */
+    }
+
+    .star {
+      position: absolute;
+      width: 2px; 
+      height: 2px;          /* Tamaño pequeño para simular estrellas lejanas */
+      background: rgb(255, 255, 255);
+      border-radius: 50%;   /* Forma circular perfecta */
+      animation: twinkle 3s infinite;  /* Animación de parpadeo infinita */
+      opacity: 0;           /* Inicia invisible */
+    }
+
+    /* Animación de parpadeo de estrellas (aparece y desaparece suavemente) */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(5.5); }    /* Inicio y fin: invisible y pequeña */
+      50%       { opacity: 1; transform: scale(1.2); }   /* Mitad de animación: visible y agrandada */
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════════
+       CONTENEDOR PRINCIPAL (TARJETA DE CRISTAL)
+       ═══════════════════════════════════════════════════════════════════════════════ */
+    .container {
+      position: relative;
+      z-index: 10;           /* Por encima de las estrellas de fondo */
+      background: rgba(255,255,255,0.03);  /* Blanco muy transparente (efecto cristal) */
+      backdrop-filter: blur(20px);         /* Desenfoque del fondo detrás (efecto vidrio esmerilado) */
+      border: 1px solid rgba(255,255,255,0.1);  /* Borde sutil blanco */
+      border-radius: 200px;   /* Esquinas redondeadas elegantes */
+      padding: 100px 150px;    /* Espaciado interno generoso */
+      max-width: 600px;      /* Ancho máximo para legibilidad */
+      width: 90%;            /* Ancho responsive (90% del ancho de pantalla) */
+      /* Sombra exterior profunda + brillo interior sutil en la parte superior */
+      box-shadow: 0 25px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+      text-align: center;
+      animation: fadeIn 1s ease-out;  /* Animación de entrada suave al cargar */
+    }
+
+    /* Animación de aparición suave desde abajo */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(400px); }  /* Inicia invisible y 30px abajo */
+      to   { opacity: 1; transform: translateY(0); }     /* Termina visible en posición normal */
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════════
+       ENCABEZADO: TÍTULO Y SUBTÍTULO
+       ═══════════════════════════════════════════════════════════════════════════════ */
+    h1 {
+      font-family: 'Cormorant Garamond', serif;  /* Fuente elegante tipo serif */
+      font-size: 3.5rem;
+      font-weight: 300;      /* Grosor fino para look sofisticado */
+      letter-spacing: 3px;   /* Espaciado entre letras para elegancia */
+      text-transform: uppercase;  /* Todo en mayúsculas */
+      /* Degradado dorado/blanco/dorado que se aplica al texto */
+      background: linear-gradient(135deg, #fff 0%, #d4af37 50%, #fff 100%);
+      -webkit-background-clip: text;   /* El degradado solo aplica al texto, no al fondo */
+      -webkit-text-fill-color: transparent;  /* Hace el texto transparente para ver el degradado */
+      background-clip: text;
+    }
+
+    /* Pseudo-elemento ::after para añadir el símbolo decorativo ✦ después del h1 */
+    h1::after { 
+      content: '✦'; 
+      display: block; 
+      font-size: 1.5rem; 
+      margin-top: 15px; 
+      color: #c64d4d;        /* Color dorado sólido */
+      -webkit-text-fill-color: #a2bd36;  /* Forza color dorado (anula el transparente anterior) */
+    }
+
+    .subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      color: rgba(255, 252, 252, 0.572);  /* Blanco semitransparente */
+      font-style: italic;            /* Cursiva para elegancia */
+      margin-bottom: 40px;
+      letter-spacing: 2px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════════
+       FORMULARIO DE ENTRADA DE FECHA
+       ═══════════════════════════════════════════════════════════════════════════════ */
+    .form-group { 
+      margin-bottom: 30px;   /* Espacio debajo del grupo del formulario */
+    }
+
+    label {
+      display: block;        /* Ocupa toda la línea (no inline) */
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;  /* Etiqueta en mayúsculas */
+      font-weight: 300;
+    }
+
+    /* Campo de entrada tipo fecha (calendario) */
+    input[type="date"] {
+      width: 100%;
+      padding: 18px 25px;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 50px;   /* Forma de píldora/cápsula */
+      background: rgba(255,255,255,0.05);  /* Fondo muy transparente */
+      color: #fff;           /* Texto blanco */
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 300;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.4s ease;  /* Transición suave en todos los cambios de estado */
+      outline: none;              /* Quita el borde azul por defecto al hacer focus */
+    }
+
+    /* Estado hover: cuando el mouse pasa por encima */
+    input[type="date"]:hover  { 
+      background: rgba(255,255,255,0.08); 
+      border-color: rgba(212,175,55,0.5);  /* Borde dorado al pasar mouse */
+    }
+
+    /* Estado focus: cuando el campo está seleccionado/activo */
+    input[type="date"]:focus  { 
+      background: rgba(255,255,255,0.10); 
+      border-color: #d4af37;               /* Borde dorado intenso al seleccionar */
+      box-shadow: 0 0 20px rgba(212,175,55,0.3);  /* Brillo dorado alrededor */
+    }
+
+    /* Icono del calendario en navegadores WebKit (Chrome, Safari, Edge) */
+    input[type="date"]::-webkit-calendar-picker-indicator { 
+      filter: invert(1);     /* Invierte colores (icono negro → blanco) */
+      opacity: 0.6;          /* Semi-transparente por defecto */
+      cursor: pointer;
+      transition: opacity 0.3s;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator:hover { 
+      opacity: 1;            /* Totalmente visible al pasar mouse */
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════════
+       BOTÓN PRINCIPAL DORADO
+       ═══════════════════════════════════════════════════════════════════════════════ */
+    button {
+      margin-top: 20px;
+      padding: 18px 50px;
+      /* Degradado dorado con 3 puntos de color */
+      background: linear-gradient(135deg, #d4af37 0%, #f4e5c2 50%, #d4af37 100%);
+      background-size: 200% 200%;  /* Tamaño doble para permitir movimiento del degradado */
+      border: none;
+      border-radius: 50px;   /* Forma de píldora */
+      color: #0f0c29;        /* Texto oscuro (azul muy oscuro) para buen contraste */
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.4s ease;  /* Transición suave en todos los cambios */
+      box-shadow: 0 10px 30px rgba(212,175,55,0.3);  /* Sombra dorada suave */
+      position: relative;    /* Para posicionar el pseudo-elemento ::before */
+      overflow: hidden;      /* Oculta el efecto de brillo que se desplaza fuera */
+    }
+
+    /* Estado hover: mouse encima del botón */
+    button:hover  { 
+      background-position: 100% 100%;  /* Mueve el degradado, cambia la iluminación */
+      transform: translateY(-3px);     /* Sube ligeramente (efecto de levitación) */
+      box-shadow: 0 15px 40px rgba(212,175,55,0.4);  /* Sombra más grande e intensa */
+    }
+
+    /* Estado active: momento del clic */
+    button:active { 
+      transform: translateY(-1px);     /* Baja un poco respecto al hover (simula presión) */
+    }
+
+    /* Efecto de brillo/blanco que atraviesa el botón al hacer hover */
+    button::before {
+      content: '';           /* Necesario para pseudo-elementos */
+      position: absolute;
+      top: 0; 
+      left: -100%;           /* Inicia completamente fuera a la izquierda */
+      width: 100%; 
+      height: 100%;
+      /* Degradado lineal transparente → blanco → transparente */
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: left 0.5s; /* Animación del movimiento */
+    }
+
+    button:hover::before { 
+      left: 100%;             /* Se mueve completamente a la derecha */
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════════
+       TARJETA DE RESULTADO (SIGNO ZODIACAL)
+       ═══════════════════════════════════════════════════════════════════════════════ */
+    .result {
+      margin-top: 40px;
+      padding: 40px;
+      background: rgba(255,255,255,0.05);  /* Fondo ligeramente más visible */
+      border-radius: 20px;
+      border: 1px solid rgba(212,175,55,0.3);  /* Borde dorado sutil */
+      display: none;           /* OCULTO por defecto (se muestra con JavaScript) */
+      animation: slideUp 0.6s ease-out;  /* Animación al aparecer */
+      position: relative;
+      overflow: hidden;        /* Oculta el efecto de luz giratoria que sale */
+    }
+
+    /* Efecto de luz dorada giratoria en el fondo de la tarjeta */
+    .result::before {
+      content: '';
+      position: absolute;
+      top: -50%; 
+      left: -50%;            /* Posicionado para que el centro del círculo esté en el centro de la tarjeta */
+      width: 200%; 
+      height: 200%;          /* El doble de grande para cubrir toda la tarjeta al girar */
+      /* Gradiente radial: centro dorado difuso, bordes transparentes */
+      background: radial-gradient(circle, rgba(212,175,55,0.1) 0%, transparent 70%);
+      animation: rotate 20s linear infinite;  /* Gira continuamente durante 20 segundos */
+    }
+
+    /* Animación de rotación continua */
+    @keyframes rotate { 
+      from { transform: rotate(0deg); } 
+      to { transform: rotate(360deg); } 
+    }
+
+    /* Animación de aparición deslizándose hacia arriba */
+    @keyframes slideUp { 
+      from { opacity: 0; transform: translateY(20px); } 
+      to { opacity: 1; transform: translateY(0); } 
+    }
+
+    /* Icono/símbolo del signo zodiacal (♈, ♉, ♊, etc.) */
+    .zodiac-icon {
+      font-size: 5rem;       /* Tamaño grande */
+      margin-bottom: 20px;
+      display: block;
+      position: relative; 
+      z-index: 1;            /* Por encima del fondo giratorio */
+      filter: drop-shadow(0 0 20px rgba(212,175,55,0.5));  /* Brillo dorado alrededor */
+      animation: pulse 2s infinite;  /* Pulso/respiración continua */
+    }
+
+    /* Animación de pulso (latido) */
+    @keyframes pulse { 
+      0%, 100% { transform: scale(1); }      /* Tamaño normal */
+      50% { transform: scale(1.1); }        /* 10% más grande en la mitad */
+    }
+
+    /* Nombre del signo zodiacal */
+    .zodiac-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.5rem;
+      color: #d4af37;        /* Dorado */
+      margin-bottom: 15px;
+      font-weight: 600;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      position: relative; 
+      z-index: 1;            /* Por encima del fondo giratorio */
+    }
+
+    /* Fechas del signo (ej: "21 Marzo — 19 Abril") */
+    .zodiac-dates {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 25px;
+      letter-spacing: 2px;
+      font-weight: 300;
+      position: relative; 
+      z-index: 1;
+    }
+
+    /* Frase descriptiva/horóscopo del signo */
+    .zodiac-phrase {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      color: rgba(255,255,255,0.9);
+      font-style: italic;
+      line-height: 1.6;      /* Interlineado cómodo para lectura */
+      padding: 20px;
+      border-left: 3px solid #d4af37;   /* Línea decorativa izquierda dorada */
+      border-right: 3px solid #d4af37;  /* Línea decorativa derecha dorada */
+      background: rgba(0,0,0,0.2);       /* Fondo oscuro semitransparente */
+      border-radius: 10px;
+      position: relative; 
+      z-index: 1;
+    }
+
+    /* Etiqueta del elemento (Fuego, Agua, Tierra, Aire) */
+    .element-tag {
+      display: inline-block;  /* Para que el padding funcione correctamente */
+      margin-top: 20px;
+      padding: 8px 20px;
+      background: rgba(212,175,55,0.2);  /* Fondo dorado muy transparente */
+      border: 1px solid rgba(212,175,55,0.5);  /* Borde dorado */
+      border-radius: 20px;   /* Forma de píldora */
+      color: #d4af37;        /* Texto dorado */
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      position: relative; 
+      z-index: 1;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════════
+       DECORACIÓN: CÍRCULOS FLOTANTES
+       ═══════════════════════════════════════════════════════════════════════════════ */
+    .deco {
+      position: absolute;
+      width: 100px; 
+      height: 100px;
+      border: 1px solid rgba(30,28,21,0.2);  /* Círculo decorativo muy sutil */
+      border-radius: 50%;    /* Círculo perfecto */
+      pointer-events: none;  /* No interfiere con clics del usuario */
+    }
+
+    /* Círculo superior izquierdo */
+    .deco-tl { 
+      top: -50px; 
+      left: -50px;           /* Parcialmente fuera del contenedor */
+      animation: float 6s ease-in-out infinite;  /* Flotación continua */
+    }
+
+    /* Círculo inferior derecho */
+    .deco-br { 
+      bottom: -50px; 
+      right: -50px;          /* Parcialmente fuera del contenedor */
+      animation: float 6s ease-in-out infinite reverse;  /* Animación inversa (dirección contraria) */
+    }
+
+    /* Animación de flotación suave (movimiento circular sutil) */
+    @keyframes float {
+      0%, 100% { transform: translate(0,0) rotate(0deg); }
+      50%       { transform: translate(10px,10px) rotate(180deg); }  /* Mueve y rota ligeramente */
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════════
+       RESPONSIVE: ADAPTACIÓN A MÓVILES
+       ═══════════════════════════════════════════════════════════════════════════════ */
+    @media (max-width: 600px) {
+      .container   { padding: 40px 30px; }    /* Reduce el padding en pantallas pequeñas */
+      h1           { font-size: 2.5rem; }   /* Título más pequeño */
+      .zodiac-name { font-size: 2rem; }     /* Nombre del signo más pequeño */
+      .zodiac-phrase { font-size: 1.2rem; } /* Frase más pequeña */
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════════
+       CAPA DE ESTRELLAS DE FONDO (se generan dinámicamente con JavaScript)
+       ═══════════════════════════════════════════════════════════════════════════════ -->
+  <div class="stars" id="stars"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════════
+       CONTENEDOR PRINCIPAL DE LA APLICACIÓN
+       ═══════════════════════════════════════════════════════════════════════════════ -->
+  <div class="container">
+    
+    <!-- Círculos decorativos flotantes -->
+    <div class="deco deco-tl"></div>
+    <div class="deco deco-br"></div>
+
+    <!-- Encabezado -->
+    <h1>Cosmos</h1>
+    <p class="subtitle">Descubre qué dicen las estrellas sobre ti</p>
+
+    <!-- Formulario de entrada -->
+    <div class="form-group">
+      <label for="birthdate">Fecha de Nacimiento</label>
+      <input type="date" id="birthdate">
+    </div>
+
+    <!-- Botón de acción -->
+    <button onclick="mostrarSigno()">Revelar mi Signo</button>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════════════
+         TARJETA DE RESULTADO (inicialmente oculta, se muestra con JavaScript)
+         aria-live="polite" permite que lectores de pantalla anuncien cambios
+         ═══════════════════════════════════════════════════════════════════════════════ -->
+    <div id="result" class="result" aria-live="polite">
+      <span id="zodiacIcon" class="zodiac-icon"></span>
+      <h2 id="zodiacName" class="zodiac-name"></h2>
+      <p id="zodiacDates" class="zodiac-dates"></p>
+      <p id="zodiacPhrase" class="zodiac-phrase"></p>
+      <span id="elementTag" class="element-tag"></span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════════
+       JAVASCRIPT - LÓGICA DE LA APLICACIÓN
+       ═══════════════════════════════════════════════════════════════════════════════ -->
+  <script>
+    /* ═══════════════════════════════════════════════════════════════════════════════
+       DATOS DE LOS SIGNOS ZODIACALES
+       Array de objetos con: nombre, icono, fechas de inicio/fin, elemento y frase
+       ═══════════════════════════════════════════════════════════════════════════════ */
+    const SIGNOS = [
+      {
+        nombre: "Capricornio", 
+        icono: "♑",
+        inicio: { mes: 12, dia: 22 },   // 22 de diciembre
+        fin: { mes: 1, dia: 19 },       // 19 de enero (cruza año nuevo)
+        elemento: "Tierra",
+        frase: "La disciplina es el puente entre tus metas y tus logros. Eres el arquitecto de tu propio destino, construyendo grandes cosas con paciencia y determinación."
+      },
+      {
+        nombre: "Acuario", 
+        icono: "♒",
+        inicio: { mes: 1, dia: 20 },    // 20 de enero
+        fin: { mes: 2, dia: 18 },       // 18 de febrero
+        elemento: "Aire",
+        frase: "Tu mente es un universo infinito de posibilidades. Eres el visionario que ilumina el camino hacia el futuro, desafiando lo convencional con tu sabiduría única."
+      },
+      {
+        nombre: "Piscis", 
+        icono: "♓",
+        inicio: { mes: 2, dia: 19 },    // 19 de febrero
+        fin: { mes: 3, dia: 20 },       // 20 de marzo
+        elemento: "Agua",
+        frase: "En la profundidad de tu sensibilidad reside tu mayor fortaleza. Eres el poeta del alma, capaz de navegar entre los sueños y la realidad con gracia infinita."
+      },
+      {
+        nombre: "Aries", 
+        icono: "♈",
+        inicio: { mes: 3, dia: 21 },    // 21 de marzo
+        fin: { mes: 4, dia: 19 },       // 19 de abril
+        elemento: "Fuego",
+        frase: "El coraje no es la ausencia de miedo, sino la determinación de avanzar a pesar de él. Eres el pionero que enciende la llama del cambio con pasión indomable."
+      },
+      {
+        nombre: "Tauro", 
+        icono: "♉",
+        inicio: { mes: 4, dia: 20 },    // 20 de abril
+        fin: { mes: 5, dia: 20 },       // 20 de mayo
+        elemento: "Tierra",
+        frase: "La verdadera fuerza yace en la constancia, no en la velocidad. Eres el guardián de la belleza y la estabilidad, cultivando abundancia con paciencia divina."
+      },
+      {
+        nombre: "Géminis", 
+        icono: "♊",
+        inicio: { mes: 5, dia: 21 },    // 21 de mayo
+        fin: { mes: 6, dia: 21 },       // 21 de junio
+        elemento: "Aire",
+        frase: "La curiosidad es la brújula que guía tu espíritu inquieto. Eres el mensajero celestial, tejiendo conexiones con tu elocuencia y versatilidad innata."
+      },
+      {
+        nombre: "Cáncer", 
+        icono: "♋",
+        inicio: { mes: 6, dia: 22 },    // 22 de junio
+        fin: { mes: 7, dia: 22 },       // 22 de julio
+        elemento: "Agua",
+        frase: "Tu corazón es un santuario de amor incondicional. Eres el protector del hogar y la familia, nutriendo a otros con tu empatía profunda y tu intuición celestial."
+      },
+      {
+        nombre: "Leo", 
+        icono: "♌",
+        inicio: { mes: 7, dia: 23 },    // 23 de julio
+        fin: { mes: 8, dia: 22 },       // 22 de agosto
+        elemento: "Fuego",
+        frase: "Naciste para ser auténtico, no perfecto. Eres el sol alrededor del cual giran los demás, irradiando luz y confianza con tu magnífica presencia real."
+      },
+      {
+        nombre: "Virgo", 
+        icono: "♍",
+        inicio: { mes: 8, dia: 23 },    // 23 de agosto
+        fin: { mes: 9, dia: 22 },       // 22 de septiembre
+        elemento: "Tierra",
+        frase: "La excelencia no es un acto, sino un hábito. Eres el alquimista de lo ordinario, transformando lo simple en extraordinario con tu precisión y dedicación."
+      },
+      {
+        nombre: "Libra", 
+        icono: "♎",
+        inicio: { mes: 9, dia: 23 },    // 23 de septiembre
+        fin: { mes: 10, dia: 23 },      // 23 de octubre
+        elemento: "Aire",
+        frase: "La paz no es la ausencia de conflicto, sino la capacidad de manejarlo con medios pacíficos. Eres el armonizador del zodíaco, buscando siempre la belleza y el equilibrio."
+      },
+      {
+        nombre: "Escorpio", 
+        icono: "♏",
+        inicio: { mes: 10, dia: 24 },   // 24 de octubre
+        fin: { mes: 11, dia: 21 },      // 21 de noviembre
+        elemento: "Agua",
+        frase: "La herida es el lugar por donde entra la luz en ti. Eres el fénix que renace de sus cenizas, transformando la intensidad en poder y la pasión en sabiduría."
+      },
+      {
+        nombre: "Sagitario", 
+        icono: "♐",
+        inicio: { mes: 11, dia: 22 },   // 22 de noviembre
+        fin: { mes: 12, dia: 21 },      // 21 de diciembre
+        elemento: "Fuego",
+        frase: "No todos los que vagan están perdidos. Eres el arquero eterno, apuntando siempre hacia horizontes nuevos con tu optimismo contagioso y tu sed de libertad."
+      }
+    ];
+
+    /* Array con nombres de meses en español para mostrar fechas */
+    const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio",
+                   "Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+
+    /* ═══════════════════════════════════════════════════════════════════════════════
+       FUNCIÓN: OBTENER SIGNO ZODIACAL
+       Busca en el array SIGNOS el signo correspondiente a una fecha dada (mes, día)
+       ═══════════════════════════════════════════════════════════════════════════════ */
+    function obtenerSigno(mes, dia) {
+      return SIGNOS.find(s => {
+        // Caso especial: Capricornio cruza el cambio de año (diciembre → enero)
+        // Su mes de inicio (12) es mayor que su mes de fin (1)
+        if (s.inicio.mes > s.fin.mes) {
+          return (mes === s.inicio.mes && dia >= s.inicio.dia) ||   // Diciembre: del 22 al 31
+                 (mes === s.fin.mes   && dia <= s.fin.dia);         // Enero: del 1 al 19
+        }
+        // Caso normal: signo dentro del mismo año (ej: Aries marzo-abril)
+        return (mes === s.inicio.mes && dia >= s.inicio.dia) ||     // Mes de inicio
+               (mes === s.fin.mes   && dia <= s.fin.dia);           // Mes de fin
+      });
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════════
+       FUNCIÓN PRINCIPAL: MOSTRAR SIGNO
+       Se ejecuta al hacer clic en el botón. Valida, calcula y muestra el resultado.
+       ═══════════════════════════════════════════════════════════════════════════════ */
+    function mostrarSigno() {
+      const input     = document.getElementById('birthdate');    // Campo de fecha
+      const resultado = document.getElementById('result');       // Contenedor de resultado
+
+      // VALIDACIÓN: Si no hay fecha seleccionada
+      if (!input.value) {
+        input.style.borderColor = '#ff6b6b';   // Borde rojo de error
+        setTimeout(() => { 
+          input.style.borderColor = 'rgba(255,255,255,0.2)';  // Vuelve a normal después de 2 segundos
+        }, 2000);
+        return;  // Sale de la función, no continúa
+      }
+
+      // PARSEAR FECHA: el input date devuelve formato "YYYY-MM-DD"
+      // split('-') separa en array ['YYYY', 'MM', 'DD']
+      // map(Number) convierte cada string a número
+      const [anio, mes, dia] = input.value.split('-').map(Number);
+      
+      // Busca el signo correspondiente
+      const signo = obtenerSigno(mes, dia);
+
+      if (!signo) return;  // Si no encuentra signo (fecha inválida), sale
+
+      // INSERTAR DATOS EN EL HTML:
+      document.getElementById('zodiacIcon').textContent  = signo.icono;
+      document.getElementById('zodiacName').textContent  = signo.nombre;
+      // Formato de fechas: "22 Diciembre — 19 Enero"
+      document.getElementById('zodiacDates').textContent =
+        `${signo.inicio.dia} ${MESES[signo.inicio.mes - 1]} — ${signo.fin.dia} ${MESES[signo.fin.mes - 1]}`;
+      // Frase entre comillas
+      document.getElementById('zodiacPhrase').textContent = `"${signo.frase}"`;
+      document.getElementById('elementTag').textContent  = `Elemento: ${signo.elemento}`;
+
+      // MOSTRAR RESULTADO:
+      resultado.style.display = 'block';  // Cambia de display:none a display:block
+      
+      // Scroll suave hacia el resultado para móviles
+      resultado.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════════
+       GENERADOR DE ESTRELLAS DE FONDO
+       Crea 100 estrellas con posición y animación aleatorias
+       Función autoejecutable (IIFE - Immediately Invoked Function Expression)
+       ═══════════════════════════════════════════════════════════════════════════════ */
+    (function crearEstrellas() {
+      const contenedor = document.getElementById('stars');
+      
+      for (let i = 0; i < 100; i++) {   // Crea 100 estrellas
+        const star = document.createElement('div');
+        star.className = 'star';
+        
+        // Posición y timing aleatorios para efecto natural
+        star.style.cssText = `
+          left: ${Math.random() * 100}%;      /* Posición horizontal: 0% a 100% */
+          top: ${Math.random() * 100}%;       /* Posición vertical: 0% a 100% */
+          animation-delay: ${(Math.random() * 3).toFixed(2)}s;      /* Retraso: 0s a 3s */
+          animation-duration: ${(Math.random() * 3 + 2).toFixed(2)}s;  /* Duración: 2s a 5s */
+        `;
+        
+        contenedor.appendChild(star);
+      }
+    })();  // Los paréntesis finales ejecutan la función inmediatamente
+
+    /* ═══════════════════════════════════════════════════════════════════════════════
+       EVENTO: TECLA ENTER
+       Permite activar el botón presionando Enter estando en el campo de fecha
+       ═══════════════════════════════════════════════════════════════════════════════ */
+    document.getElementById('birthdate').addEventListener('keypress', e => {
+      if (e.key === 'Enter') mostrarSigno();   // Si la tecla presionada es Enter, ejecuta la función
+    });
+  </script>
+</body>
+</html>
